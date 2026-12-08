@@ -1,3 +1,4 @@
+import os
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
@@ -8,6 +9,9 @@ root = "https://info.cern.ch/hypertext/WWW/TheProject.html"
 allowed_prefix = "https://info.cern.ch/hypertext/WWW/"
 
 schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT(stored=True))
+# Ensure the directory exists before creating the index
+os.makedirs("indexdir", exist_ok=True)
+ix = create_in("indexdir", schema)
 ix = create_in("indexdir", schema)
 writer = ix.writer()
 
