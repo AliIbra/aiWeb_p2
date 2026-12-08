@@ -1,3 +1,4 @@
+from email.utils import parsedate_to_datetime
 import os
 import requests
 from bs4 import BeautifulSoup
@@ -5,10 +6,15 @@ from urllib.parse import urldefrag, urljoin
 from whoosh.index import create_in
 from whoosh.fields import *
 
-root = "https://info.cern.ch/hypertext/WWW/TheProject.html"
-allowed_prefix = "https://info.cern.ch/hypertext/WWW/"
+root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
+allowed_prefix = "http://info.cern.ch/hypertext/WWW/"
 
-schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT(stored=True))
+schema = Schema(
+    url=ID(stored=True),
+    title=TEXT(stored=True),
+    content=TEXT(stored=True),
+    last_modified=DATETIME(stored=True, sortable=True),
+)
 # Ensure the directory exists before creating the index
 os.makedirs("indexdir", exist_ok=True)
 ix = create_in("indexdir", schema)
@@ -28,7 +34,7 @@ while agenda:
         url,
         headers={"User-Agent": "AIWebPageCheck/1.0"},
         timeout=15,
-        verify = False,
+        verify=False,
     )
 
     print("Get", r.status_code, r.url)
@@ -39,7 +45,16 @@ while agenda:
 
     title = soup.title.string.strip() if soup.title and soup.title.string else url
     text = soup.get_text(" ", strip=True)
-    writer.add_document(url=r.url, title=title, content=text)
+    # parse HTML header for last_modified date information.
+    raw_date = r.headers.get("Last-Modified")
+    last_modified = (
+        parsedate_to_datetime(raw_date).replace(tzinfo=None) if raw_date else None
+    )
+
+    # write fields to index file
+    writer.add_document(
+        url=r.url, title=title, content=text, last_modified=last_modified
+    )
 
     for link in soup.select("a[href]"):
         target, _ = urldefrag(urljoin(r.url, link["href"]))
