@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            .match {
+                background-color: #fff3a8;
+                color: #000;
+                font-weight: bold;
+            }
+        </style>
+        <title>Results for {{q}}</title>
+    </head>
+    <body>
+        <form action='/search' method='get'>
+            <input name='q' type='text' placeholder='Please enter keyword' required>
+            <button type='Submit'>Submit</button>
+        </form>
+
+        <p> Found {{hits|length}} results for keyword {{q}} </p>
+
+        {% for item in hits %}
+            <div>
+                <h3><a href='{{item.url}}'>{{item.title}}</a></h3>
+                <p>{{item.highlight|safe}}</p>
+            </div>
+        {% endfor %}
+        
+    </body>
+</html>
