@@ -1,7 +1,8 @@
 from flask import Flask, request, render_template
-from whoosh import index
+from whoosh import index, scoring 
 from whoosh.qparser import MultifieldParser
 from whoosh.index import open_dir
+import html
 
 app = Flask(__name__)
 ix = open_dir("indexdir")
@@ -13,22 +14,53 @@ def start():
 @app.route("/search")
 def search():
     q = request.args.get("q","")
+    sort_by = request.args.get("sort") or "bm25"
+    page = request.args.get("page", 1, type= int)
+    per_page = 10
     if not q:
         return render_template('start.html')
 
+    scoring_models = {
+        "bm25": scoring.BM25F(),
+        "tfidf": scoring.TF_IDF(),
+        "freq" : scoring.frequency(),
+    }
+
+    wieghting = scoring_models.get(sort_by, scoring.BM25F())
     hits = []
-    with ix.searcher() as searcher:
+    total_hits = 0
+    total_pages = 1
+    with ix.searcher(wieghting = wieghting) as searcher:
         parser = MultifieldParser(["title","content"],schema=ix.schema)
         query = parser.parse(q)
-        results = searcher.search(query)
-        for r in results:
+
+        if sort_by == "title":
+            results_page = searcher.search_page(query, page, pagelen= per_page, sortedby="title")
+        else:
+            results_page = searcher.search_page(query, page, pagelen= per_page)
+
+        total_hits = results_page.total
+        total_pages = results_page.pagecount
+        #results = searcher.search(query)
+        for r in results_page:
+           raw_highlight = r.highlights("content", text=r.get("content", ""))
+           if not raw_highlight:
+               # Escape plain text so characters like '<' or '>' don't act as HTML tags
+                raw_highlight = html.escape(r.get("content", "")[:200])
            hits.append({
                 "title": r.get("title", r.get("url", "Untitled")),
                 "url": r.get("url"),
                 "highlight": r.highlights("content", text=r.get("content", "")) or r.get("content", "")[:200],
             })
     
-    return render_template("results.html", q=q, hits=hits)
+    return render_template(
+        "results.html", 
+        q=q, 
+        hits=hits,
+        page= page,
+        total_hits= total_hits,
+        total_pages= total_pages,
+        )
 
 if __name__ == "__main__":
     app.run(debug=True)
