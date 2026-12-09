@@ -1,5 +1,6 @@
 from email.utils import parsedate_to_datetime
 import os
+import time
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
@@ -11,13 +12,12 @@ allowed_prefix = "http://info.cern.ch/hypertext/WWW/"
 
 schema = Schema(
     url=ID(stored=True),
-    title=TEXT(stored=True),
+    title=TEXT(stored=True, sortable= True),
     content=TEXT(stored=True),
     last_modified=DATETIME(stored=True, sortable=True),
 )
 # Ensure the directory exists before creating the index
 os.makedirs("indexdir", exist_ok=True)
-ix = create_in("indexdir", schema)
 ix = create_in("indexdir", schema)
 writer = ix.writer()
 
@@ -30,12 +30,15 @@ while agenda:
         continue
     visited.add(url)
 
-    r = requests.get(
-        url,
-        headers={"User-Agent": "AIWebPageCheck/1.0"},
-        timeout=15,
-        verify=False,
-    )
+    try: 
+         r = requests.get(
+             url,
+             headers={"User-Agent": "AIWebPageCheck/1.0"},
+             timeout=15,
+             verify = False,
+        )
+    except requests.exceptions.RequestException as e:
+        print (f"unable to fetch the url {url}: {e}")
 
     print("Get", r.status_code, r.url)
     if r.status_code != 200:
@@ -58,9 +61,13 @@ while agenda:
 
     for link in soup.select("a[href]"):
         target, _ = urldefrag(urljoin(r.url, link["href"]))
+        # force the crawler to stay inside the allowed prefix
         if target.startswith(allowed_prefix):
             print("Found ", target)
+            # filter for duplication
             if target not in visited and target not in agenda:
                 agenda.append(target)
+
+    time.sleep(0.3)
 
 writer.commit()
