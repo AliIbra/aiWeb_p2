@@ -2,11 +2,42 @@
 <html>
     <head>
         <title>Search</title>
+        <style>
+            body {
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            form {
+                display: flex;
+                gap: 8px;
+            }
+            input [type = "text"] {
+                padding: 10px 14px;
+                font-size: 16px;
+                width: 400;
+            }
+            select, button{
+                padding: 10px 14px;
+                font-size: 15px;
+            }
+        </style>
     </head>
     <body>
         <h1>Search</h1>
         <form action='/search' method='get'>
-            <input name='q' type='text' placeholder='Please enter keyword'required>
+            <input type="text" name='q' value="{{ q or '' }}" placeholder="Search...">
+            <!--
+                <select name="sort">
+                    <option value="bm25" {% if sort == 'bm25' %}selected{% endif %}>Relevance (BM25F)</option>
+                    <option value="tfidf" {% if sort == 'tfidf' %}selected{% endif %}>Relevance (TF-IDF)</option>
+                    <option value="freq" {% if sort == 'freq' %}selected{% endif %}>Word Frequency</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                </select>
+                -->
             <button type='Submit'>Submit</button>
         </form>       
     </body>
