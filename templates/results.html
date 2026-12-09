@@ -1,29 +1,148 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
+        <!--Responsive screen sizing-->
+        <meta name="viewpoint" content="width=device-width, initial-scale=1.0">
         <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                padding: 0;
+                font-family:Arial, Helvetica, sans-serif;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 100%;
+            }
+            header {
+                width: 100%;
+                padding: 20px 20px;
+                border-bottom: 1px solid #ddd;
+                background-color:bisque ;
+                display: flex;
+                justify-content: center;
+            }
+            .header-inner {
+                width: 100%;
+                max-width: 800px;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+            .header-inner h2 {
+                margin: 0;
+            }
+            .header-inner h2 a {
+                text-decoration: none;
+                color: inherit;
+            }
+            input [type = "text"] {
+                padding: 8px 12px;
+                font-size: 14;
+                width: 500px;
+            }
+            select, button {
+                padding: 8px 12px;
+                font-size: 14;
+            }
+            main {
+                width: 100%;
+                max-width: 800 px;
+                padding: 24px 20px;
+            }
+            .result {
+                width: 100%;
+                max-width: 800px;
+                margin-bottom: 24px;
+                text-align: left;
+            }
+            .result h3 {
+                margin: 0 0 4px 0;
+            }
+            .result h3 a {
+                color: #2e1cef;
+                text-decoration: none;
+            }
+            .result h3 a:hover {
+                text-decoration: underline;
+            }
+            .result url {
+                margin: 0;
+                line-height: 1.5;
+            }
+
             .match {
                 background-color: #fff3a8;
                 color: #000;
                 font-weight: bold;
             }
+            .pagination {
+                display: flex;
+                gap: 8px;
+                margin-top: 32px;
+                padding-top: 16px;
+                border-top: 1px solid #ddd;
+                flex-wrap: wrap;
+            }
+            .pagination a .pagination span {
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                text-decoration: none;
+                color: #2e1cef;
+                border-radius: 4px;
+            }
+            .pagination span.active {
+                background-color: #2e1cef;
+                color: #fff;
+                border-color: #2e1cef;
+                font-weight: bold;
+            }
+            .pagination a:hover {
+                background-color: #f1f1f1;
+            }
         </style>
-        <title>Results for {{q}}</title>
+        <title>Results for {{ q }}</title>
     </head>
     <body>
-        <form action='/search' method='get'>
-            <input name='q' type='text' placeholder='Please enter keyword' required>
-            <button type='Submit'>Submit</button>
-        </form>
+        <header>
+            <form action='/search' method='get'>
+                <input name='q' type='text' placeholder='Please enter keyword' required>
+                <button type='Submit'>Submit</button>
+            </form>
+        </header>
+        <main>
+            <p> Found {{totla_hits}} results for keyword <strong>{{ q }}</strong> </p>
 
-        <p> Found {{hits|length}} results for keyword {{q}} </p>
+            {% for item in hits %}
+                <div class="result">
+                    <h3><a href='{{item.url}}'>{{item.title}}</a></h3>
+                    <div class="url">{{ item.url }}</div>
+                    <p>{{item.highlight|safe}}</p>
+                </div>
+            {% endfor %}
 
-        {% for item in hits %}
-            <div>
-                <h3><a href='{{item.url}}'>{{item.title}}</a></h3>
-                <p>{{item.highlight|safe}}</p>
-            </div>
-        {% endfor %}
-        
+            {% if totla_pages > 1 %}
+                <nav class="pagination">
+                    {% if page > 1 %}
+                        <a href="/search?q={{ q }}&sort={{ sort }}&page={{ page - 1 }}">&laquo; Previous</a>
+                    {% endif %}
+            
+                    {% for p in range(1, totla_pages + 1) %}
+                        {% if p == page %}
+                            <span class="active"> {{ p }} </span>
+                        {% else %}
+                            <a href="/search?q={{ q }}&sort={{ sort }}&page={{ p }}">{{ p }}</a>
+                        {% end if %}
+                    {% end for %}
+
+                    {% if page < total_pages %}
+                        <a href="/search?q={{ q }}&sort={{ sort }}&page={{ page + 1 }}">Next &raquo;</a>
+                    {% end if %}
+                </nav>
+            {% end if %}
+        </main>
     </body>
 </html>
