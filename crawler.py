@@ -10,17 +10,19 @@ from whoosh.fields import *
 root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 allowed_prefix = "http://info.cern.ch/hypertext/WWW/"
 
+# search index structure 
 schema = Schema(
     url=ID(stored=True),
     title=TEXT(stored=True, sortable= True),
     content=TEXT(stored=True),
     last_modified=DATETIME(stored=True, sortable=True),
 )
-# Ensure the directory exists before creating the index
+# creating the index dir 
 os.makedirs("indexdir", exist_ok=True)
 ix = create_in("indexdir", schema)
 writer = ix.writer()
 
+# utl queue
 agenda = [root]
 visited = set()
 
@@ -39,6 +41,7 @@ while agenda:
         )
     except requests.exceptions.RequestException as e:
         print (f"unable to fetch the url {url}: {e}")
+        continue
 
     print("Get", r.status_code, r.url)
     if r.status_code != 200:
@@ -67,7 +70,8 @@ while agenda:
             # filter for duplication
             if target not in visited and target not in agenda:
                 agenda.append(target)
-
+                
+    # pause crawling after each page
     time.sleep(0.3)
 
 writer.commit()
