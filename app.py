@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
 from whoosh import index, scoring
-from whoosh.qparser import MultifieldParser
+from whoosh.qparser import MultifieldParser, FuzzyTermPlugin
 from whoosh.index import open_dir
 import html
 
@@ -32,20 +32,34 @@ def search():
     hits = []
     total_hits = 0
     total_pages = 1
+    suggestion = None
+
     with ix.searcher(weighting=weighting) as searcher:
         parser = MultifieldParser(["title", "content"], schema=ix.schema)
+        # added fuzzy search for non-exact word matches
+        parser.add_plugin(FuzzyTermPlugin())
         query = parser.parse(q)
+        corrected = searcher.correct_query(query, q)
+        suggestion = corrected.string if corrected.query != query else None
 
         if sort_by == "title":
             results_page = searcher.search_page(
                 query, page, pagelen=per_page, sortedby="title"
             )
+        elif sort_by == "oldest":
+            results_page = searcher.search_page(
+                query, page, pagelen=per_page, sortedby="last_modified"
+            )
+        elif sort_by == "latest":
+            results_page = searcher.search_page(
+                query, page, pagelen=per_page, sortedby="last_modified", reverse=True
+            )
+
         else:
             results_page = searcher.search_page(query, page, pagelen=per_page)
 
         total_hits = results_page.total
         total_pages = results_page.pagecount
-        # results = searcher.search(query)
         for r in results_page:
             raw_highlight = r.highlights("content", text=r.get("content", ""))
             if not raw_highlight:
@@ -57,16 +71,19 @@ def search():
                     "url": r.get("url"),
                     "highlight": r.highlights("content", text=r.get("content", ""))
                     or r.get("content", "")[:200],
+                    "last_modified": r.get("last_modified"),
                 }
             )
 
     return render_template(
         "results.html",
         q=q,
+        suggestion=suggestion,
         hits=hits,
         page=page,
         total_hits=total_hits,
         total_pages=total_pages,
+        sort=sort_by,
     )
 
 

@@ -44,7 +44,7 @@
                 gap: 8px;
                 flex: 1;
             }
-            input [type= "text"] {
+            input[type= "text"] {
                 padding: 8px 12 px;
                 font-size: 14px;
                 width: 350px;
@@ -127,6 +127,9 @@
                         <option value="tfidf" {% if sort == 'tfidf' %}selected{% endif %}>Relevance (TF-IDF)</option>
                         <option value="freq" {% if sort == 'freq' %}selected{% endif %}>Word Frequency</option>
                         <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                        <option value="latest" {% if sort == 'latest' %}selected{% endif %}>Latest Result First</option>
+                        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest Result First</option>
+
                     </select>
                     <button type="submit">Submit</button>
                 </form>
@@ -135,11 +138,15 @@
         <main>
             <p>Found {{ total_hits }} results for keyword <strong>{{ q }}</strong> (Page {{ page }} of {{ total_pages }})</p>
 
+            {% if suggestion %}
+            <p>Did you mean to search for: <a href ="/search?q={{suggestion}}&sort={{sort}}">{{ suggestion | urlencode }}</a></p>
+            {% endif %}
             {% for item in hits %}
                 <div class="result">
                     <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
                     <div class="url">{{ item.url }}</div>
                     <p>{{ item.highlight | safe }}</p>
+                    <p>{{ item.last_modified }}</p>
                 </div>
             {% endfor %}
 

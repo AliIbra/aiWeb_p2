@@ -1,8 +1,28 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
         <title>Search</title>
         <style>
+            header {
+                width: 100%;
+                padding: 16px 20px;
+                border-bottom: 1px solid #ddd;
+                background-color: bisque;
+                display: flex;
+                justify-content: center;
+            }
+            .header-inner {
+                flex-direction: column;
+                width: 100%;
+                max-width: 800px;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+
             body {
                 margin: 0;
                 display: flex;
@@ -10,32 +30,48 @@
                 justify-content: center;
                 align-items: center;
                 font-family: Arial, Helvetica, sans-serif;
+                min-height: 100vh;
             }
             form {
+                flex-direction: column;
                 display: flex;
                 gap: 8px;
             }
-            input [type = "text"] {
+            input[type = "text"] {
                 padding: 10px 14px;
                 font-size: 16px;
-                width: 400;
+                width: 100%;
             }
             select, button{
                 padding: 10px 14px;
                 font-size: 15px;
             }
+            .controls {
+                display: flex;
+                gap: 8px;
+            }
         </style>
     </head>
     <body>
-        <h1>Search</h1>
-        <form action='/search' method='get'>
-            <input type="text" name='q' value="{{ q or '' }}" placeholder="Search...">
-                <select name="sort">
-                    <option value="tfidf" {% if sort == 'tfidf' %}selected{% endif %}>Relevance (TF-IDF)</option>
-                    <option value="freq" {% if sort == 'freq' %}selected{% endif %}>Word Frequency</option>
-                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
-                </select>
-            <button type='Submit'>Submit</button>
-        </form>       
+        <header>
+            <div class=header-inner>
+                <h1><strong>Search through CERN</strong></h1>
+            <form action='/search' method='get'>
+                 <input type="text" name='q' value="{{ q or '' }}" placeholder="Search...">
+                 <div class=controls>
+                    <select name="sort">
+                        <option value="bm25" {% if sort == 'bm25' %}selected{% endif %}>Relevance (BM25F)</option>
+                        <option value="tfidf" {% if sort == 'tfidf' %}selected{% endif %}>Relevance (TF-IDF)</option>
+                        <option value="freq" {% if sort == 'freq' %}selected{% endif %}>Word Frequency</option>
+                        <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                        <option value="latest" {% if sort == 'latest' %}selected{% endif %}>Latest Result First</option>
+                        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest Result First</option>
+                     </select>
+                     <button type='Submit'>Search</button>
+                 </div>
+            </form>       
+ 
+            </div>
+        </header>
     </body>
 </html>
