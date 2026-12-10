@@ -26,11 +26,11 @@ def search():
         "freq" : scoring.frequency(),
     }
 
-    wieghting = scoring_models.get(sort_by, scoring.BM25F())
+    weighting = scoring_models.get(sort_by, scoring.BM25F())
     hits = []
     total_hits = 0
     total_pages = 1
-    with ix.searcher(wieghting = wieghting) as searcher:
+    with ix.searcher(weighting = weighting) as searcher:
         parser = MultifieldParser(["title","content"],schema=ix.schema)
         query = parser.parse(q)
 
