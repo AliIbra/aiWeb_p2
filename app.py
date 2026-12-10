@@ -49,7 +49,7 @@ def search():
         for r in results_page:
             raw_highlight = r.highlights("content", text=r.get("content", ""))
             if not raw_highlight:
-                # Escape plain text so characters like '<' or '>' don't act as HTML tags
+                # escape plain text so characters like '<' or '>' don't act as HTML tags
                 raw_highlight = html.escape(r.get("content", "")[:200])
             hits.append(
                 {

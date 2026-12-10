@@ -2,8 +2,8 @@
 <html>
     <head>
         <meta charset="UTF-8">
-        <!--Responsive screen sizing-->
-        <meta name="viewpoint" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Results for {{ q }}</title>
         <style>
             * {
                 box-sizing: border-box;
@@ -11,7 +11,7 @@
             body {
                 margin: 0;
                 padding: 0;
-                font-family:Arial, Helvetica, sans-serif;
+                font-family: Arial, sans-serif;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -19,9 +19,9 @@
             }
             header {
                 width: 100%;
-                padding: 20px 20px;
+                padding: 16px 20px;
                 border-bottom: 1px solid #ddd;
-                background-color:bisque ;
+                background-color: bisque;
                 display: flex;
                 justify-content: center;
             }
@@ -39,19 +39,26 @@
                 text-decoration: none;
                 color: inherit;
             }
-            input [type = "text"] {
-                padding: 8px 12px;
-                font-size: 14;
-                width: 500px;
+            form {
+                display: flex;
+                gap: 8px;
+                flex: 1;
+            }
+            input [type= "text"] {
+                padding: 8px 12 px;
+                font-size: 14px;
+                width: 350px;
             }
             select, button {
                 padding: 8px 12px;
-                font-size: 14;
+                font-size: 15px;
+                flex: 1;
             }
             main {
                 width: 100%;
-                max-width: 800 px;
+                max-width: 800px;
                 padding: 24px 20px;
+                color: black; 
             }
             .result {
                 width: 100%;
@@ -70,10 +77,14 @@
                 text-decoration: underline;
             }
             .result url {
-                margin: 0;
-                line-height: 1.5;
+                font-size: 13px;
+                color: #006621;
+                margin-bottom: 6px;
             }
-
+            .result url {
+                margin: 0;
+                line-height: 1.5; 
+            }
             .match {
                 background-color: #fff3a8;
                 color: #000;
@@ -91,58 +102,67 @@
                 padding: 8px 12px;
                 border: 1px solid #ddd;
                 text-decoration: none;
-                color: #2e1cef;
+                color: #1a0dab;
                 border-radius: 4px;
             }
             .pagination span.active {
-                background-color: #2e1cef;
+                background-color: #1a0dab;
                 color: #fff;
-                border-color: #2e1cef;
+                border-color: #1a0dab;
                 font-weight: bold;
             }
             .pagination a:hover {
                 background-color: #f1f1f1;
             }
         </style>
-        <title>Results for {{ q }}</title>
     </head>
     <body>
         <header>
-            <form action='/search' method='get'>
-                <input name='q' type='text' placeholder='Please enter keyword' required>
-                <button type='Submit'>Submit</button>
-            </form>
+            <div class="header-inner">
+                <h2><a href="/">Search</a></h2>
+                <form action="/search" method="get">
+                    <input name="q" type="text" value="{{ q or '' }}" placeholder="Please enter keyword" required>
+                    <select name="sort">
+                        <option value="bm25" {% if sort == 'bm25' %}selected{% endif %}>Relevance (BM25F)</option>
+                        <option value="tfidf" {% if sort == 'tfidf' %}selected{% endif %}>Relevance (TF-IDF)</option>
+                        <option value="freq" {% if sort == 'freq' %}selected{% endif %}>Word Frequency</option>
+                        <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                    </select>
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
         </header>
         <main>
-            <p> Found {{totla_hits}} results for keyword <strong>{{ q }}</strong> </p>
+            <p>Found {{ total_hits }} results for keyword <strong>{{ q }}</strong> (Page {{ page }} of {{ total_pages }})</p>
 
             {% for item in hits %}
                 <div class="result">
-                    <h3><a href='{{item.url}}'>{{item.title}}</a></h3>
+                    <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
                     <div class="url">{{ item.url }}</div>
-                    <p>{{item.highlight|safe}}</p>
+                    <p>{{ item.highlight | safe }}</p>
                 </div>
             {% endfor %}
 
-            {% if totla_pages > 1 %}
+            {% if total_pages > 1 %}
                 <nav class="pagination">
                     {% if page > 1 %}
                         <a href="/search?q={{ q }}&sort={{ sort }}&page={{ page - 1 }}">&laquo; Previous</a>
                     {% endif %}
-            
-                    {% for p in range(1, totla_pages + 1) %}
+
+                    {% for p in range(1, total_pages + 1) %}
                         {% if p == page %}
-                            <span class="active"> {{ p }} </span>
+                            <span class="active">{{ p }}</span>
                         {% else %}
                             <a href="/search?q={{ q }}&sort={{ sort }}&page={{ p }}">{{ p }}</a>
-                        {% end if %}
-                    {% end for %}
+                        {% endif %}
+                    {% endfor %}
 
                     {% if page < total_pages %}
                         <a href="/search?q={{ q }}&sort={{ sort }}&page={{ page + 1 }}">Next &raquo;</a>
-                    {% end if %}
+                    {% endif %}
                 </nav>
-            {% end if %}
+            {% endif %}
         </main>
+        
     </body>
 </html>
