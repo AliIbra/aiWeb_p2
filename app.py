@@ -15,6 +15,12 @@ def start():
 
 @app.route("/search")
 def search():
+    """
+    Main search function. Results sortable by title alphabetically, latest or oldest based on last-modified, and different scoring methods.
+    Pagination schema: 10 results per page.
+    Fuzzy search possible by including "~" in the search term.
+    Corrected search query is suggested if crawler indexed a similar term that does not match exactly.
+    """
     q = request.args.get("q", "")
     sort_by = request.args.get("sort") or "bm25"
     page = request.args.get("page", 1, type=int)
@@ -39,6 +45,7 @@ def search():
         # added fuzzy search for non-exact word matches
         parser.add_plugin(FuzzyTermPlugin())
         query = parser.parse(q)
+        # suggestion for corrected search queries
         corrected = searcher.correct_query(query, q)
         suggestion = corrected.string if corrected.query != query else None
 
