@@ -30,14 +30,10 @@
         <h1>Search</h1>
         <form action='/search' method='get'>
             <input type="text" name='q' value="{{ q or '' }}" placeholder="Search...">
-            <!--
-                <select name="sort">
-                    <option value="bm25" {% if sort == 'bm25' %}selected{% endif %}>Relevance (BM25F)</option>
                     <option value="tfidf" {% if sort == 'tfidf' %}selected{% endif %}>Relevance (TF-IDF)</option>
                     <option value="freq" {% if sort == 'freq' %}selected{% endif %}>Word Frequency</option>
                     <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
                 </select>
-                -->
             <button type='Submit'>Submit</button>
         </form>       
     </body>
